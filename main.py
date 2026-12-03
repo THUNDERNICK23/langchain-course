@@ -1,3 +1,6 @@
+from typing import List
+
+from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain.tools import tool
@@ -7,6 +10,16 @@ from langchain_ollama import ChatOllama
 from tavily import TavilyClient
 from langchain_tavily import TavilySearch
 
+class Source(BaseModel):
+    """Schema for the source used by agent"""
+
+    url:str = Field(description="The url of the source")
+
+class AgentResponse(BaseModel):
+    """Schema for agent response"""
+
+    answer:str = Field(description="The agents answer to query=")
+    sources:List[Source] = Field(default_factory=list, description="The list of sources used by the agent to answer the query")
 
 load_dotenv()
 
@@ -28,7 +41,7 @@ load_dotenv()
 llm = ChatOllama(model="gpt-oss:20b")
 # llm2 = ChatGoogleGenerativeAI(model="gemini-3.8-flash")
 tools = [TavilySearch()]
-agent = create_agent(llm, tools)
+agent = create_agent(llm, tools, response_format=AgentResponse)
 
 def main():
     print("Hello from langchain-course!")
